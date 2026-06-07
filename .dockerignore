@@ -1,0 +1,16 @@
+**/node_modules
+**/.output
+**/.tanstack
+**/dist
+**/build
+**/.turbo
+**/coverage
+**/.git
+.design-reference
+services/api/bin
+services/api/tmp
+**/*.log
+**/._*
+**/.DS_Store
+.env
+.env.*

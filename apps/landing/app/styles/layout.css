@@ -1,0 +1,101 @@
+/* Relay Tenant Guard — responsive layout for landing + auth (full-bleed web). */
+
+/* ---- Landing hero ---- */
+.rtg-hero {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 56px clamp(18px, 5vw, 44px) 40px;
+}
+
+/* ---- Features grid ---- */
+.rtg-feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ---- CTA band ---- */
+.rtg-cta-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 40px clamp(22px, 4vw, 44px);
+}
+
+/* ---- Auth split layout ---- */
+.rtg-auth {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  /* Single full-height row so both panes fill the viewport (the navy brand
+     panel was collapsing to content height, leaving an empty cream gap). */
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-rows: minmax(100vh, 1fr);
+}
+.rtg-auth-panel {
+  display: flex; /* lets the brand panel stretch to the full column height */
+  min-height: 0;
+}
+.rtg-auth-panel > .rtg-brand-panel {
+  flex: 1 1 auto;
+}
+.rtg-auth-mobile-head {
+  display: none;
+}
+.rtg-auth-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  overflow: auto;
+}
+
+/* ---- Tablet / small desktop ---- */
+@media (max-width: 920px) {
+  .rtg-hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-top: 40px;
+  }
+  .rtg-nav-links {
+    display: none;
+  }
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 720px) {
+  .rtg-feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .rtg-cta-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .rtg-trust {
+    gap: 24px !important;
+  }
+  .rtg-trust-sep {
+    display: none;
+  }
+
+  /* auth collapses to a single column with a navy header */
+  .rtg-auth {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto; /* stack header + form naturally, don't force 100vh */
+    min-height: 100dvh;
+  }
+  .rtg-auth-panel {
+    display: none;
+  }
+  .rtg-auth-mobile-head {
+    display: block;
+  }
+  .rtg-auth-form {
+    padding: 26px 22px 40px;
+    align-items: flex-start;
+  }
+}

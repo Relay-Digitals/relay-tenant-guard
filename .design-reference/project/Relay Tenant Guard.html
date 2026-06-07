@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay Tenant Guard — Multi-Tenant Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --f-display: "Hanken Grotesk", system-ui, sans-serif;
+    --f-sans: "Hanken Grotesk", system-ui, sans-serif;
+    --f-serif: "Newsreader", Georgia, serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    --bg: #F3EEE3;
+    --surface: #ffffff;
+    --surface-2: #F7F2E8;
+    --ink: #14161C;
+    --ink-2: #585E68;
+    --ink-3: #948F84;
+    --line: #E9E2D3;
+    --line-2: #F1ECDF;
+
+    --navy: #16171C;
+    --navy-2: #21232B;
+
+    --brand: #BE6E16;
+    --brand-ink: #99560E;
+    --brand-bg: #FBEFD6;
+    --orange: #EDA233;
+    --rust: #BC4B1A;
+
+    --ok: #2E885A;   --ok-bg: #E4F1E5;
+    --warn: #B07C12; --warn-bg: #F8EDD0;
+    --crit: #CF3A33; --crit-bg: #FBE6E0;
+    --maint: #6E5AC6; --maint-bg: #ECE7FA;
+
+    --r-card: 18px; --r: 11px; --r-sm: 8px;
+    --sh-card: 0 1px 2px rgba(40,30,12,.04), 0 2px 8px rgba(40,30,12,.05);
+    --sh-pop: 0 16px 40px rgba(30,22,8,.16), 0 2px 6px rgba(30,22,8,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d0c08; }
+  #root { position: fixed; inset: 0; }
+  input, textarea, button { font-family: var(--f-sans); }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: rgba(150,130,90,.32); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::selection { background: color-mix(in oklab, var(--orange) 34%, transparent); }
+
+  @keyframes rtgPulse { 0% { transform: scale(.85); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
+  @keyframes rtgFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rtgSlide { from { transform: translateX(28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes rtgSlideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes rtgToast { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+  /* ---- Leaflet map (Relay-themed) ---- */
+  .rtg-map { background: #ECE6D8; }
+  .rtg-map .leaflet-tile-pane { filter: saturate(0.82) brightness(1.03) sepia(0.16) hue-rotate(-8deg); }
+  .rtg-map .leaflet-control-zoom { border: none !important; box-shadow: var(--sh-card); border-radius: 10px; overflow: hidden; }
+  .rtg-map .leaflet-control-zoom a { background: var(--surface); color: var(--ink-2); border: none; width: 30px; height: 30px; line-height: 30px; font-size: 17px; }
+  .rtg-map .leaflet-control-zoom a:hover { background: var(--surface-2); color: var(--ink); }
+  .rtg-map .leaflet-bar a:first-child { border-bottom: 1px solid var(--line); }
+  .rtg-map .leaflet-control-attribution { background: rgba(255,255,255,.72); color: #8a857a; font-size: 9.5px; font-family: var(--f-sans); }
+  .rtg-map .leaflet-control-attribution a { color: var(--brand); }
+  .rtg-marker { display: grid; place-items: center; }
+  .rtg-marker .rtg-pin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); position: relative; z-index: 2; }
+  .rtg-marker .rtg-ring { position: absolute; inset: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; z-index: 1; animation: rtgPulse 1.9s ease-out infinite; }
+  .rtg-marker .rtg-count { position: absolute; top: -7px; right: -8px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--ink); color: #fff; font: 700 9.5px/15px var(--f-sans); text-align: center; z-index: 3; }
+  .rtg-pop .leaflet-popup-content-wrapper { background: var(--surface); border-radius: 13px; box-shadow: var(--sh-pop); padding: 0; }
+  .rtg-pop .leaflet-popup-content { margin: 0; width: 226px !important; font-family: var(--f-sans); }
+  .rtg-pop .leaflet-popup-tip { background: var(--surface); }
+  .rtg-pop a.leaflet-popup-close-button { color: var(--ink-3); padding: 8px 8px 0 0; }
+  .rtg-poprow:hover { background: var(--surface-2); }
+  .rtg-map .leaflet-tooltip.rtg-tip { background: var(--ink); color: #fff; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.3); font: 600 11px var(--f-sans); padding: 3px 8px; border-radius: 7px; }
+  .rtg-map .leaflet-tooltip.rtg-tip::before { display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="data.js"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="web-core.jsx"></script>
+<script type="text/babel" src="frames/browser-window.jsx"></script>
+<script type="text/babel" src="frames/android-frame.jsx"></script>
+<script type="text/babel" src="web-shell.jsx"></script>
+<script type="text/babel" src="web-views1.jsx"></script>
+<script type="text/babel" src="web-views2.jsx"></script>
+<script type="text/babel" src="web-app.jsx"></script>
+<script type="text/babel" src="mobile-app.jsx"></script>
+<script type="text/babel" src="main.jsx"></script>
+</body>
+</html>

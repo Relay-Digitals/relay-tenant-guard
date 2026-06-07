@@ -1,0 +1,118 @@
+# Relay Tenant Guard — self-host stack. Coexists with other stacks on one host via
+# distinct host ports (API 8090, landing 3010, console 3011, Caddy 8088).
+#   export MONI_HOST=192.168.0.117    # the deploy host IP
+#   docker compose -f compose.deploy.yml up -d --build
+name: relay
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: relay
+      POSTGRES_DB: relay
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  garage:
+    image: dxflrs/garage:v1.0.1
+    restart: unless-stopped
+    volumes:
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+      - ./infra/garage.toml:/etc/garage.toml:ro
+
+  api:
+    build:
+      context: ./services/api
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      HTTP_PORT: "8090"
+      DATABASE_URL: postgres://relay:relay@postgres:5432/relay?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-relay-prod-secret-change-me-min-32-bytes}
+      AUTO_MIGRATE: "true"
+      COOKIE_SECURE: "false"
+      S3_ENDPOINT: http://garage:3900
+      CORS_ORIGINS: "http://${MONI_HOST:-192.168.0.117}:3010,http://${MONI_HOST:-192.168.0.117}:3011,http://${MONI_HOST:-192.168.0.117}:8088"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "8090:8090"
+
+  landing:
+    build:
+      context: .
+      dockerfile: apps/landing/Dockerfile
+      args:
+        VITE_API_URL: http://${MONI_HOST:-192.168.0.117}:8090
+        VITE_CONSOLE_URL: http://${MONI_HOST:-192.168.0.117}:3011
+    restart: unless-stopped
+    command: ["node", "serve.mjs"]
+    volumes:
+      - ./infra/serve.mjs:/repo/apps/landing/serve.mjs:ro
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+    ports:
+      - "3010:3000"
+
+  console:
+    build:
+      context: .
+      dockerfile: apps/console/Dockerfile
+      args:
+        VITE_API_URL: http://${MONI_HOST:-192.168.0.117}:8090
+        VITE_LANDING_URL: http://${MONI_HOST:-192.168.0.117}:3010
+    restart: unless-stopped
+    command: ["node", "serve.mjs"]
+    volumes:
+      - ./infra/serve.mjs:/repo/apps/console/serve.mjs:ro
+    environment:
+      PORT: "3001"
+      HOST: 0.0.0.0
+    depends_on:
+      - api
+    ports:
+      - "3011:3001"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - landing
+      - api
+    ports:
+      - "8088:80"
+
+volumes:
+  pg:
+  redis:
+  garage-meta:
+  garage-data:
+  caddy-data:

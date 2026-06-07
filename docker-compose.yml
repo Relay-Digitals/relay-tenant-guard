@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: relay-postgres
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: relay
+      POSTGRES_DB: relay
+    ports:
+      - "5432:5432"
+    volumes:
+      - relay-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: relay-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - relay-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  garage:
+    image: dxflrs/garage:v1.0.1
+    container_name: relay-garage
+    ports:
+      - "3900:3900"
+      - "3903:3903"
+    volumes:
+      - relay-garage-meta:/var/lib/garage/meta
+      - relay-garage-data:/var/lib/garage/data
+      - ./infra/garage.toml:/etc/garage.toml:ro
+
+volumes:
+  relay-pg:
+  relay-redis:
+  relay-garage-meta:
+  relay-garage-data:

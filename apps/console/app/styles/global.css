@@ -1,0 +1,235 @@
+/* Relay Tenant Guard — global tokens + Leaflet theme, ported from
+   `.design-reference/project/Relay Tenant Guard.html` (:root + .rtg-* classes). */
+
+:root {
+  --f-display: 'Hanken Grotesk', system-ui, sans-serif;
+  --f-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --f-serif: 'Newsreader', Georgia, serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg: #f3eee3;
+  --surface: #ffffff;
+  --surface-2: #f7f2e8;
+  --ink: #14161c;
+  --ink-2: #585e68;
+  --ink-3: #948f84;
+  --line: #e9e2d3;
+  --line-2: #f1ecdf;
+
+  --navy: #16171c;
+  --navy-2: #21232b;
+
+  --brand: #be6e16;
+  --brand-ink: #99560e;
+  --brand-bg: #fbefd6;
+  --orange: #eda233;
+  --rust: #bc4b1a;
+
+  --ok: #2e885a;
+  --ok-bg: #e4f1e5;
+  --warn: #b07c12;
+  --warn-bg: #f8edd0;
+  --crit: #cf3a33;
+  --crit-bg: #fbe6e0;
+  --maint: #6e5ac6;
+  --maint-bg: #ece7fa;
+
+  --r-card: 18px;
+  --r: 11px;
+  --r-sm: 8px;
+  --sh-card: 0 1px 2px rgba(40, 30, 12, 0.04), 0 2px 8px rgba(40, 30, 12, 0.05);
+  --sh-pop: 0 16px 40px rgba(30, 22, 8, 0.16), 0 2px 6px rgba(30, 22, 8, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  font-family: var(--f-sans);
+  color: var(--ink);
+}
+#root {
+  position: fixed;
+  inset: 0;
+}
+input,
+textarea,
+button {
+  font-family: var(--f-sans);
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 130, 90, 0.32);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::selection {
+  background: color-mix(in oklab, var(--orange) 34%, transparent);
+}
+
+@keyframes rtgPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes rtgFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rtgSlide {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes rtgSlideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes rtgToast {
+  from {
+    transform: translate(-50%, 16px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+/* ---- Leaflet map (Relay-themed) ---- */
+.rtg-map {
+  background: #ece6d8;
+}
+.rtg-map .leaflet-tile-pane {
+  filter: saturate(0.82) brightness(1.03) sepia(0.16) hue-rotate(-8deg);
+}
+.rtg-map .leaflet-control-zoom {
+  border: none !important;
+  box-shadow: var(--sh-card);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.rtg-map .leaflet-control-zoom a {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: none;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  font-size: 17px;
+}
+.rtg-map .leaflet-control-zoom a:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.rtg-map .leaflet-bar a:first-child {
+  border-bottom: 1px solid var(--line);
+}
+.rtg-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.72);
+  color: #8a857a;
+  font-size: 9.5px;
+  font-family: var(--f-sans);
+}
+.rtg-map .leaflet-control-attribution a {
+  color: var(--brand);
+}
+.rtg-marker {
+  display: grid;
+  place-items: center;
+}
+.rtg-marker .rtg-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 2;
+}
+.rtg-marker .rtg-ring {
+  position: absolute;
+  inset: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  z-index: 1;
+  animation: rtgPulse 1.9s ease-out infinite;
+}
+.rtg-marker .rtg-count {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 9.5px/15px var(--f-sans);
+  text-align: center;
+  z-index: 3;
+}
+.rtg-pop .leaflet-popup-content-wrapper {
+  background: var(--surface);
+  border-radius: 13px;
+  box-shadow: var(--sh-pop);
+  padding: 0;
+}
+.rtg-pop .leaflet-popup-content {
+  margin: 0;
+  width: 226px !important;
+  font-family: var(--f-sans);
+}
+.rtg-pop .leaflet-popup-tip {
+  background: var(--surface);
+}
+.rtg-pop a.leaflet-popup-close-button {
+  color: var(--ink-3);
+  padding: 8px 8px 0 0;
+}
+.rtg-poprow:hover {
+  background: var(--surface-2);
+}
+.rtg-map .leaflet-tooltip.rtg-tip {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font: 600 11px var(--f-sans);
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+.rtg-map .leaflet-tooltip.rtg-tip::before {
+  display: none;
+}

@@ -1,0 +1,103 @@
+/* Relay Tenant Guard — global tokens (ported verbatim from the prototype :root) */
+:root {
+  --f-display: 'Hanken Grotesk', system-ui, sans-serif;
+  --f-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --f-serif: 'Newsreader', Georgia, serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg: #f3eee3;
+  --surface: #ffffff;
+  --surface-2: #f7f2e8;
+  --ink: #14161c;
+  --ink-2: #585e68;
+  --ink-3: #948f84;
+  --line: #e9e2d3;
+  --line-2: #f1ecdf;
+
+  --navy: #16171c;
+  --navy-2: #21232b;
+
+  --brand: #be6e16;
+  --brand-ink: #99560e;
+  --brand-bg: #fbefd6;
+  --orange: #eda233;
+  --rust: #bc4b1a;
+
+  --ok: #2e885a;
+  --ok-bg: #e4f1e5;
+  --warn: #b07c12;
+  --warn-bg: #f8edd0;
+  --crit: #cf3a33;
+  --crit-bg: #fbe6e0;
+  --maint: #6e5ac6;
+  --maint-bg: #ece7fa;
+
+  --r-card: 18px;
+  --r: 11px;
+  --r-sm: 8px;
+  --sh-card: 0 1px 2px rgba(40, 30, 12, 0.04), 0 2px 8px rgba(40, 30, 12, 0.05);
+  --sh-pop: 0 16px 40px rgba(30, 22, 8, 0.16), 0 2px 6px rgba(30, 22, 8, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+#root {
+  min-height: 100vh;
+}
+input,
+textarea,
+button {
+  font-family: var(--f-sans);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 130, 90, 0.32);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::selection {
+  background: color-mix(in oklab, var(--orange) 34%, transparent);
+}
+
+@keyframes rtgPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes rtgFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rtgSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

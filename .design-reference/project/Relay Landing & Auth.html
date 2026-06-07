@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay Tenant Guard — Landing & Auth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --f-display: "Hanken Grotesk", system-ui, sans-serif;
+    --f-sans: "Hanken Grotesk", system-ui, sans-serif;
+    --f-serif: "Newsreader", Georgia, serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    --bg: #F3EEE3;
+    --surface: #ffffff;
+    --surface-2: #F7F2E8;
+    --ink: #14161C;
+    --ink-2: #585E68;
+    --ink-3: #948F84;
+    --line: #E9E2D3;
+    --line-2: #F1ECDF;
+
+    --navy: #16171C;
+    --navy-2: #21232B;
+
+    --brand: #BE6E16;
+    --brand-ink: #99560E;
+    --brand-bg: #FBEFD6;
+    --orange: #EDA233;
+    --rust: #BC4B1A;
+
+    --ok: #2E885A;   --ok-bg: #E4F1E5;
+    --warn: #B07C12; --warn-bg: #F8EDD0;
+    --crit: #CF3A33; --crit-bg: #FBE6E0;
+    --maint: #6E5AC6; --maint-bg: #ECE7FA;
+
+    --r-card: 18px; --r: 11px; --r-sm: 8px;
+    --sh-card: 0 1px 2px rgba(40,30,12,.04), 0 2px 8px rgba(40,30,12,.05);
+    --sh-pop: 0 16px 40px rgba(30,22,8,.16), 0 2px 6px rgba(30,22,8,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0c0b07; }
+  #root { position: fixed; inset: 0; }
+  input, textarea, button { font-family: var(--f-sans); }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: rgba(150,130,90,.32); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::selection { background: color-mix(in oklab, var(--orange) 34%, transparent); }
+
+  @keyframes rtgPulse { 0% { transform: scale(.85); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
+  @keyframes rtgFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rtgSpin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="data.js"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="web-core.jsx"></script>
+<script type="text/babel" src="auth-frames.jsx"></script>
+<script type="text/babel" src="auth-controls.jsx"></script>
+<script type="text/babel" src="auth-landing.jsx"></script>
+<script type="text/babel" src="auth-forms.jsx"></script>
+<script type="text/babel" src="auth-main.jsx"></script>
+</body>
+</html>

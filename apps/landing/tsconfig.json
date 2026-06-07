@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "~/*": ["./app/*"]
+    }
+  },
+  "include": ["app", "vite.config.ts", "app.config.ts"],
+  "exclude": ["node_modules", ".output", ".tanstack", ".nitro"]
+}

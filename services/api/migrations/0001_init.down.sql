@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS maintenance_state;
+DROP TABLE IF EXISTS alerts;
+DROP TABLE IF EXISTS tenants;
+DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS geo_cities;
+DROP TABLE IF EXISTS users;

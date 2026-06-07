@@ -1,0 +1,1 @@
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS blocked boolean NOT NULL DEFAULT false;

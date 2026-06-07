@@ -1,0 +1,17 @@
+# Relay entry proxy: root → landing, /api/* → backend API, /docs → Swagger.
+:80 {
+	encode gzip
+
+	handle_path /api/* {
+		reverse_proxy api:8090
+	}
+
+	@docs path /docs /docs/* /openapi.json /openapi.yaml
+	handle @docs {
+		reverse_proxy api:8090
+	}
+
+	handle {
+		reverse_proxy landing:3000
+	}
+}
